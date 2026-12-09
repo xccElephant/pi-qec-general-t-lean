@@ -1,0 +1,104 @@
+name: Verify General-(t, K) Lean 4 Proof and Exact Rational Certificates
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-stdlib:
+    name: Pure-Stdlib Rational Verifiers, SHA-256, and Lean Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify SHA-256 checksums
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Verify Lean 4 source hygiene (zero sorry/admit/axiom/native_decide/unsafe/extern/ofReduceBool)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I scripts/check_hygiene.py
+
+      - name: Verify general-(t, K) discrete harmonic oscillator theory, SOS certificates, and universal-K bounds (pure stdlib, zero floats)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I certs/general_t/verify_general_t_stdlib.py
+
+      - name: Verify exact rational t = 4, 5, 6, 7 Banach/Krawczyk upper bounds and Pauli Q-span (pure stdlib, zero floats)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I certs/upper_t4567/verify_upper_t456_stdlib.py
+
+  verify-lean4:
+    name: Build Lean 4.36.0 + Mathlib Proof, Audit Axioms, and Replay leanchecker
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Fetch prebuilt Mathlib oleans
+        run: lake exe cache get
+
+      - name: Configure swap space on runner
+        run: |
+          nproc
+          free -h
+          df -h / /mnt 2>/dev/null || df -h /
+          if [ "$(free -m | awk '/^Swap:/{print $2}')" -lt 8192 ]; then
+            SWAP_FILE=""
+            if [ -d /mnt ] && [ "$(df -BG --output=avail /mnt | tail -n1 | tr -dc '0-9')" -ge 10 ]; then
+              SWAP_FILE="/mnt/ci-swapfile"
+            elif [ "$(df -BG --output=avail / | tail -n1 | tr -dc '0-9')" -ge 14 ]; then
+              SWAP_FILE="/ci-swapfile"
+            fi
+            if [ -n "$SWAP_FILE" ]; then
+              sudo fallocate -l 8G "$SWAP_FILE"
+              sudo chmod 600 "$SWAP_FILE"
+              sudo mkswap "$SWAP_FILE"
+              sudo swapon "$SWAP_FILE"
+            fi
+          fi
+          free -h
+
+      - name: Build PIQEC.Lower.GeneralT.Main and PIQEC sequentially
+        run: |
+          lake build PIQEC.Lower.GeneralT.HarmonicDual
+          lake build PIQEC.Lower.GeneralT.RecPolyEval
+          lake build PIQEC.Lower.GeneralT.Degree1
+          lake build PIQEC.Lower.GeneralT.Degree5K2
+          lake build PIQEC.Lower.GeneralT.Degree5K4
+          lake build PIQEC.Lower.GeneralT.Degree7K2
+          lake build PIQEC.Lower.GeneralT.Degree7K3
+          lake build PIQEC.Lower.GeneralT.Main
+          lake build PIQEC
+
+      - name: Audit axioms of all 10 exported theorems
+        run: |
+          lake env lean scripts/audit_axioms.lean | tee axioms.log
+          python3 - <<'PY'
+          from pathlib import Path
+          lines = [
+              ln.strip()
+              for ln in Path("axioms.log").read_text(encoding="utf-8").splitlines()
+              if "depends on axioms:" in ln
+          ]
+          assert len(lines) == 10, f"Expected 10 audited theorems, got {len(lines)}"
+          allowed = "[propext, Classical.choice, Quot.sound]"
+          for ln in lines:
+              assert ln.endswith(allowed), f"Unexpected axioms: {ln}"
+          print(f"[PASS] All {len(lines)} exported theorems depend strictly on {allowed}.")
+          PY
+
+      - name: Independent kernel verification via leanchecker
+        run: |
+          lake env leanchecker --fresh PIQEC.Lower.GeneralT.Main
+          lake env leanchecker PIQEC

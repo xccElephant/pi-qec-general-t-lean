@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, exact rational SOS certificates, or Banach/Krawczyk upper-bound certificates, please cite this work as below."
+type: software
+title: "General-(t, K) Lower Bounds and Exact Rational Upper Bounds (t = 4..7) for Permutation-Invariant Quantum Codes in Lean 4"
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+repository-code: "https://github.com/xccElephant/pi-qec-general-t-lean"
+authors:
+  - family-names: Xiang
+    given-names: Chucheng
+    email: xcc2020@mail.ustc.edu.cn
+    orcid: "https://orcid.org/0009-0000-3310-5528"
+keywords:
+  - permutation-invariant quantum codes
+  - quantum error correction
+  - Dicke states
+  - Knill-Laflamme conditions
+  - discrete harmonic oscillator
+  - sum-of-squares certificates
+  - Banach contraction theorem
+  - Krawczyk method
+  - exact rational certificates
+  - Lean 4
