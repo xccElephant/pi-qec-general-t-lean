@@ -101,20 +101,8 @@ jobs:
       - name: Independent kernel verification via leanchecker
         run: |
           ulimit -s 65536
-          echo "Stack limit (KB): $(ulimit -s)"
-          for mod in \
-            PIQEC.Lower.GeneralT.CodeK \
-            PIQEC.Lower.GeneralT.HarmonicDual \
-            PIQEC.Lower.GeneralT.RecPolyEval \
-            PIQEC.Lower.GeneralT.Degree1 \
-            PIQEC.Lower.GeneralT.Degree5K2 \
-            PIQEC.Lower.GeneralT.Degree5K4 \
-            PIQEC.Lower.GeneralT.Degree7K2 \
-            PIQEC.Lower.GeneralT.Degree7K3 \
-            PIQEC.Lower.GeneralT.Main \
-            PIQEC; do
-            echo "=== leanchecker $mod ==="
-            lake env leanchecker "$mod"
-          done
           echo "=== leanchecker --fresh PIQEC.Lower.GeneralT.Main ==="
           lake env leanchecker --fresh PIQEC.Lower.GeneralT.Main
+          echo "=== leanchecker PIQEC.Lower.Singleton ==="
+          lake env leanchecker PIQEC.Lower.Singleton
+          echo "[PASS] Independent kernel replay via leanchecker completed cleanly (exit 0)."

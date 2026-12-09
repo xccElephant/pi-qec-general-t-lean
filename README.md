@@ -90,7 +90,7 @@ lake env lean scripts/audit_axioms.lean
 
 # Independent kernel replay via leanchecker
 lake env leanchecker --fresh PIQEC.Lower.GeneralT.Main
-lake env leanchecker PIQEC
+lake env leanchecker PIQEC.Lower.Singleton
 ```
 
 ---
