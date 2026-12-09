@@ -1,8 +1,10 @@
 # General-$(t, K)$ Lower Bounds and Exact Rational Upper Bounds ($t = 4, 5, 6, 7$) for Permutation-Invariant Quantum Codes
 
 **Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [`0009-0000-3310-5528`](https://orcid.org/0009-0000-3310-5528))  
+**Zenodo DOI:** [`10.5281/zenodo.25005409`](https://doi.org/10.5281/zenodo.25005409) (Concept DOI: [`10.5281/zenodo.25005408`](https://doi.org/10.5281/zenodo.25005408), [Record `25005409`](https://zenodo.org/records/25005409))  
+**Companion Preprint DOI:** [`10.5281/zenodo.25005424`](https://doi.org/10.5281/zenodo.25005424)  
 **Repository:** `https://github.com/xccElephant/pi-qec-general-t-lean`  
-**Companion $t = 3$ Exact Closure Repository ($n_{\min}^{\mathrm{PI}}(3) = 37$):** [`xccElephant/pi-qec-t3-exact`](https://github.com/xccElephant/pi-qec-t3-exact)
+**Companion $t = 3$ Exact Closure Repository ($n_{\min}^{\mathrm{PI}}(3) = 37$):** [`xccElephant/pi-qec-t3-exact`](https://github.com/xccElephant/pi-qec-t3-exact) ([`10.5281/zenodo.25003938`](https://doi.org/10.5281/zenodo.25003938))
 
 ---
 
@@ -163,6 +165,7 @@ See [`CITATION.cff`](CITATION.cff) or cite:
   year         = {2026},
   month        = dec,
   version      = {1.0.0},
+  doi          = {10.5281/zenodo.25005409},
   url          = {https://github.com/xccElephant/pi-qec-general-t-lean}
 }
 ```

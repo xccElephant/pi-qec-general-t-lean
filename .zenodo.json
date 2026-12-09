@@ -1,0 +1,46 @@
+{
+  "title": "General-(t, K) Lower Bounds and Exact Rational Upper Bounds (t = 4, 5, 6, 7) for Permutation-Invariant Quantum Codes in Lean 4",
+  "upload_type": "software",
+  "publication_date": "2026-12-09",
+  "creators": [
+    {
+      "name": "Xiang, Chucheng",
+      "orcid": "0009-0000-3310-5528"
+    }
+  ],
+  "description": "Machine-checked Lean 4.36.0 + Mathlib formalization (20 .lean files, 10 kernel-verified exported theorems, zero sorry, zero native_decide, strictly standard axioms [propext, Classical.choice, Quot.sound], independently replayed by leanchecker --fresh) and standalone zero-float pure-Python-stdlib exact rational certificates for permutation-invariant quantum error-correcting codes in Sym^n(C^2). Establishes: (1) exact finite-n discrete harmonic oscillator duality H_n = L_n + S L_n S commuting with the SU(2) MacWilliams involution and yielding unconditional all-d, all-t quadratic lower bounds including 11 d(d+1) < 20 n (K=2, 99.76% of the 2-copy LP ceiling), 100 d(d+1) < 123 n (K=3), 20 d(d+1) < 19 n (K=4, shattering the 1.0 d^2 barrier), 40 d(d+1) < 21 n (K=8), and universal linear-in-K scaling n + 1 > (1 - 9/K^2) K(t+1)^2 (K >= 5); and (2) four rigorous exact rational Banach/Krawczyk + Pauli Q-span upper-bound certificates establishing n_min^PI(4) <= 61, n_min^PI(5) <= 91, n_min^PI(6) <= 127, and n_min^PI(7) <= 169.",
+  "keywords": [
+    "permutation-invariant quantum codes",
+    "quantum error correction",
+    "Dicke states",
+    "Knill-Laflamme conditions",
+    "discrete harmonic oscillator",
+    "sum-of-squares certificates",
+    "Banach contraction theorem",
+    "Krawczyk method",
+    "exact rational certificates",
+    "Lean 4"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "version": "1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xccElephant/pi-qec-general-t-lean",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/xccElephant/pi-qec-t3-exact",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25003938",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ],
+  "notes": "AI-assisted coding and mathematical reasoning tools assisted with certificate extraction, Lean 4 proof engineering, and verification scripting under human direction and review; every mathematical claim rests solely on zero-float pure-Python rational verifiers and the leanchecker-verified Lean 4.36.0 + Mathlib formalization."
+}

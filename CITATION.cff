@@ -4,6 +4,17 @@ type: software
 title: "General-(t, K) Lower Bounds and Exact Rational Upper Bounds (t = 4..7) for Permutation-Invariant Quantum Codes in Lean 4"
 version: 1.0.0
 date-released: 2026-12-09
+doi: "10.5281/zenodo.25005409"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25005409"
+    description: "Zenodo v1.0.0 Version DOI"
+  - type: doi
+    value: "10.5281/zenodo.25005408"
+    description: "Zenodo Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25005424"
+    description: "Companion preprint Zenodo DOI"
 license: MIT
 repository-code: "https://github.com/xccElephant/pi-qec-general-t-lean"
 authors:
