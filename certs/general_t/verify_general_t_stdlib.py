@@ -24,6 +24,12 @@ Verifies:
        - Exact Racah alternating-series inequality verification
        - Exact 2-step bootstrap algebraic verification for all K >= 5
        - Exact finite-n convolution dual h = M^T((M^T 1_{[0..t]})^2) spot checks over Q.
+  4. Exact finite-n general-q SU(q) discrete harmonic oscillator theorem over Q:
+       - Symbolic row-sum and detailed-balance recurrence identities for all q >= 2
+       - Direct exact-Q Fock-space Sym^n(C^q)^2 construction of gl(q) generators,
+         total-representation projectors Pi_m^(q), SWAP parity, tridiagonality of L_n^(q),
+         and simple spectrum lambda_m^(q)(n) = (2m+q-1)n - m(m-1)
+       - Exact-Q verification of reshuffled eigenvalue lambda_l^(n,q) on W_l.
 """
 
 import json
@@ -300,7 +306,7 @@ def eval_R_at_n(n: int, max_m: int):
 
 
 def verify_exact_algebraic_theory():
-    print("=== [1/3] Exact Finite-n Discrete Harmonic Oscillator Theory over Q ===")
+    print("=== [1/4] Exact Finite-n Discrete Harmonic Oscillator Theory over Q ===")
     for n in [6, 8, 10]:
         N = n + 1
         F, M = build_exact_F_M(n)
@@ -396,7 +402,7 @@ def sos_entry_to_poly_s(entry, deg: int):
 
 
 def verify_sos_certificates(cert_path: Path):
-    print("\n=== [2/3] Exact Zero-Float Verification of All 5 Uniform SOS Certificates ===")
+    print("\n=== [2/4] Exact Zero-Float Verification of All 5 Uniform SOS Certificates ===")
     with open(cert_path) as f:
         certs = json.load(f)
 
@@ -529,7 +535,7 @@ def verify_sos_certificates(cert_path: Path):
 # ---------------------------------------------------------------------------
 
 def verify_universal_K_theorem():
-    print("\n=== [3/3] Exact Zero-Float Verification of Universal Linear-in-K Convolution Theorem ===")
+    print("\n=== [3/4] Exact Zero-Float Verification of Universal Linear-in-K Convolution Theorem ===")
     # A. Verify exact 2-step bootstrap inequalities over Q for ALL K >= 5 (and all t >= 1):
     #   Recall:
     #     Step 0 (Degree 1): n > ((K-1)/K) * (2t+1)(2t+2)  ==>  n >= (4/5)*(2t+1)*(2t+2) for K >= 5.
@@ -571,12 +577,21 @@ def verify_universal_K_theorem():
     #   With Step 2 exact bound: (1 - ratio2/K^2)^2 >= 1 - 2*ratio2/K^2 = 1 - 625/(63*K^2) > 1 - 10/K^2 for ALL K >= 5!
     #   Wait: at K >= 5, since ratio2 = 625/126 = 4.9603, (1 - 625/(126*K^2))^2 > 1 - 10/K^2 + 24/K^4 > 1 - 9/K^2 for K=5 (check: (1 - 25/126)^2 = (101/126)^2 = 0.6425 > 16/25 = 0.6400)!
     #   AND at K >= 6, n + 1 > (1 - 10/K^2)*K*(t+1)^2 >= (26/36)*K*(t+1)^2 => Step 3 gives C_t/((n+1)^2-1) < 4/K^2 => (1 - 4/K^2)^2 > 1 - 8/K^2!!
-    # Step 2 (K >= 5): n + 1 > (16/25)*K*(t+1)^2 = (1 - 9/5^2)*K*(t+1)^2 already gives (1 - 9/K^2) at K = 5!
-    # Step 3 (K >= 6): n + 1 > (1 - 10/36)*K*(t+1)^2 = (13/18)*K*(t+1)^2 >= (13/18)*6*4 = 52/3
-    #   ==> (n+1)^2 - 1 >= (2703/2704)*(n+1)^2 ==> C_t/(n(n+2)) < ratio3_k6 / K^2 < 4 / K^2
+    # Step 2 (K >= 5): n + 1 > (16/25)*K*(t+1)^2 >= (16/25)*5*4 = 64/5 = 12.8
+    #   Since n + 1 is an integer, n + 1 >= 13 => (n+1)^2 - 1 >= (168/169)*(n+1)^2 > (63/64)*(n+1)^2.
+    assert Fraction(64, 5) > 12 and Fraction(64, 5) < 13
+    assert Fraction(1) - Fraction(1, 13 * 13) > Fraction(63, 64)
+    #   At K = 5, n + 1 > (16/25)*K*(t+1)^2 = (1 - 9/5^2)*K*(t+1)^2 already gives (1 - 9/K^2).
+    # Step 3 (K >= 6): n + 1 > (1 - 10/36)*K*(t+1)^2 = (13/18)*K*(t+1)^2 >= (13/18)*6*4 = 52/3 = 17.333...
+    #   Since n + 1 is an integer, n + 1 >= 18 => (n+1)^2 >= 324 => (n+1)^2 - 1 >= (323/324)*(n+1)^2.
+    #   Hence C_t / (n*(n+2)) < 2*(t+1)^4 / ((323/324)*(13/18)^2*K^2*(t+1)^4)
+    #                         = (2 * 324^2) / (323 * 169 * K^2) = 209952 / (54587 * K^2) < 4 / K^2
     #   ==> (1 - C_t/(n(n+2)))^2 > (1 - 4/K^2)^2 > 1 - 8/K^2 > 1 - 9/K^2!
+    assert Fraction(52, 3) > 17 and Fraction(52, 3) < 18
+    assert Fraction(1) - Fraction(1, 18 * 18) == Fraction(323, 324)
     assert (Fraction(1) - ratio2 / Fraction(25)) ** 2 > Fraction(16, 25)
-    ratio3_k6 = Fraction(2 * 2704 * 324, 2703 * 169)  # 3.8357 < 4
+    ratio3_k6 = Fraction(2 * 324 * 324, 323 * 169)  # 209952/54587 ~= 3.84619 < 4
+    assert ratio3_k6 == Fraction(209952, 54587)
     assert ratio3_k6 < Fraction(4, 1)
     # Also check K = 2, 3, 4 using our SOS-certified bounds (11/20, 100/123, 20/19):
     #   c_K * (2t+1)*(2t+2) + 1 > (16/25) * K * (t+1)^2 identically for all t = 1 + s (s >= 0)!
@@ -614,11 +629,176 @@ def verify_universal_K_theorem():
     print("  Exact Q spot checks of finite-n convolution dual h = M^T((M^T 1_{[0..t]})^2): ALL 7 CASES EXACT!")
 
 
+# ---------------------------------------------------------------------------
+# PART 4: Exact Finite-n General-q SU(q) Discrete Harmonic Oscillator over Q
+# ---------------------------------------------------------------------------
+
+def _dim_2row_glq(n: int, m: int, q: int) -> int:
+    a, b = 2 * n - m, m
+    num = a - b + 1
+    den = 1
+    for j in range(3, q + 1):
+        num *= (a + j - 1) * (b + j - 2)
+        den *= (j - 1) * (j - 2)
+    assert num % den == 0
+    return num // den
+
+
+def _fock_basis(q: int, n: int):
+    basis = []
+
+    def rec(idx: int, rem: int, cur):
+        if idx == q - 1:
+            basis.append(tuple(cur + [rem]))
+            return
+        for k in range(rem + 1):
+            rec(idx + 1, rem - k, cur + [k])
+
+    rec(0, n, [])
+    return basis
+
+
+def verify_general_q_oscillator_theory():
+    print("\n=== [4/4] Exact Zero-Float Verification of General-q SU(q) Oscillator Theory over Q ===")
+    # 1. Exact recurrence identities (row sum == 0 and detailed balance d_m * gamma_m == d_{m+1} * alpha_{m+1})
+    for q in range(2, 7):
+        for n in range(1, 7):
+            dims = [_dim_2row_glq(n, m, q) for m in range(n + 1)]
+            assert sum(dims) == math.comb(n + q - 1, q - 1) ** 2
+            for m in range(n + 1):
+                alpha = Fraction(-(n - m + 1) * m * (2 * n - m + q), 2 * (2 * n - 2 * m + 1))
+                beta = Fraction((2 * m + q - 1) * n - m * (m - 1), 2)
+                gamma = Fraction(-(n - m) * (m + q - 1) * (2 * n - m + 1), 2 * (2 * n - 2 * m + 1))
+                assert alpha + beta + gamma == 0
+                if m < n:
+                    alpha_next = Fraction(-(n - m) * (m + 1) * (2 * n - m - 1 + q), 2 * (2 * n - 2 * m - 1))
+                    assert dims[m] * gamma == dims[m + 1] * alpha_next
+    print("  Symbolic recurrence row-sum & detailed-balance identities (q=2..6, n=1..6): ALL EXACT!")
+
+    # 2. Direct exact-Q Fock-space Sym^n(C^q)^2 construction (unnormalized monomial basis, zero square roots)
+    for (q, n) in [(2, 3), (3, 2), (3, 3), (4, 2)]:
+        basis = _fock_basis(q, n)
+        dimV = len(basis)
+        idx_map = {b: i for i, b in enumerate(basis)}
+        assert dimV == math.comb(n + q - 1, q - 1)
+
+        E = [[{} for _ in range(q)] for _ in range(q)]
+        for col, b in enumerate(basis):
+            for i in range(q):
+                for j in range(q):
+                    if i == j:
+                        if b[i] > 0:
+                            E[i][j][col] = (col, b[i])
+                    elif b[j] > 0:
+                        nb = list(b)
+                        nb[i] += 1
+                        nb[j] -= 1
+                        E[i][j][col] = (idx_map[tuple(nb)], b[j])
+
+        D = dimV * dimV
+        C2_tot = [[Fraction(0)] * D for _ in range(D)]
+        for u in range(dimV):
+            for v in range(dimV):
+                col = u * dimV + v
+                C2_tot[col][col] += 2 * n * (n + q - 1)
+                for i in range(q):
+                    for j in range(q):
+                        if u in E[i][j] and v in E[j][i]:
+                            u2, v1 = E[i][j][u]
+                            v2, v2val = E[j][i][v]
+                            C2_tot[u2 * dimV + v2][col] += 2 * v1 * v2val
+
+        eigs = [4 * n * n - 4 * n * m + 2 * m * m + 2 * n * (q - 1) - 2 * m for m in range(n + 1)]
+        Pis = []
+        for m in range(n + 1):
+            P = [[Fraction(1 if i == j else 0) for j in range(D)] for i in range(D)]
+            denom = Fraction(1)
+            for k in range(n + 1):
+                if k == m:
+                    continue
+                M_k = [[C2_tot[i][j] - (eigs[k] if i == j else 0) for j in range(D)] for i in range(D)]
+                P = [[sum(P[i][p] * M_k[p][j] for p in range(D) if P[i][p] != 0 and M_k[p][j] != 0)
+                      for j in range(D)] for i in range(D)]
+                denom *= (eigs[m] - eigs[k])
+            inv_den = Fraction(1) / denom
+            Pis.append([[P[i][j] * inv_den for j in range(D)] for i in range(D)])
+
+        for m in range(n + 1):
+            assert sum(Pis[m][i][i] for i in range(D)) == _dim_2row_glq(n, m, q)
+            sgn = (-1) ** m
+            for u in range(dimV):
+                for v in range(dimV):
+                    r, rs = u * dimV + v, v * dimV + u
+                    for c in range(D):
+                        assert Pis[m][rs][c] == sgn * Pis[m][r][c]
+
+        for m in range(n + 1):
+            Om = Pis[m]
+            LP = [[n * (n + q - 1) * Om[r][c] for c in range(D)] for r in range(D)]
+            for i in range(q):
+                for j in range(q):
+                    for u in range(dimV):
+                        for v_a, (v, val1) in E[i][j].items():
+                            r, p = u * dimV + v, u * dimV + v_a
+                            for u2 in range(dimV):
+                                for v2, (v_b, val2) in E[j][i].items():
+                                    qq = u2 * dimV + v_b
+                                    if Om[p][qq] != 0:
+                                        LP[r][u2 * dimV + v2] -= val1 * val2 * Om[p][qq]
+            beta_m = Fraction((2 * m + q - 1) * n - m * (m - 1), 2)
+            d_m = _dim_2row_glq(n, m, q)
+            rhs = [[Om[r][c] * beta_m for c in range(D)] for r in range(D)]
+            if m > 0:
+                alpha_m = Fraction(-(n - m + 1) * m * (2 * n - m + q), 2 * (2 * n - 2 * m + 1))
+                T_minus = alpha_m * Fraction(d_m, _dim_2row_glq(n, m - 1, q))
+                for r in range(D):
+                    for c in range(D):
+                        rhs[r][c] += T_minus * Pis[m - 1][r][c]
+            if m < n:
+                gamma_m = Fraction(-(n - m) * (m + q - 1) * (2 * n - m + 1), 2 * (2 * n - 2 * m + 1))
+                T_plus = gamma_m * Fraction(d_m, _dim_2row_glq(n, m + 1, q))
+                for r in range(D):
+                    for c in range(D):
+                        rhs[r][c] += T_plus * Pis[m + 1][r][c]
+            assert LP == rhs
+        print(f"  Fock space (q={q}, n={n}, dim V={dimV}): Pi_m dims, SWAP=(-1)^m, tridiag L_n^(q), H_n^(q) spectrum ALL EXACT!")
+
+    # 3. Exact-Q verification of reshuffled eigenvalue lambda_l^(n,q) on W_l via highest-weight X_l = E_{1q}^l
+    for (q, n) in [(2, 4), (3, 3), (3, 4), (4, 3), (5, 2)]:
+        basis = _fock_basis(q, n)
+        dimV = len(basis)
+        C2n = math.comb(2 * n, n)
+        dim2n = math.comb(2 * n + q - 1, q - 1)
+        for l in range(n + 1):
+            valid_v = [v for v in basis if v[q - 1] >= l]
+            norm2 = sum(
+                Fraction(math.factorial(v[0] + l) * math.factorial(v[q - 1]),
+                         math.factorial(v[0]) * math.factorial(v[q - 1] - l))
+                for v in valid_v
+            )
+            inner = Fraction(0)
+            for v in valid_v:
+                u = list(v); u[0] += l; u[q - 1] -= l
+                for r in valid_v:
+                    s = list(r); s[0] += l; s[q - 1] -= l
+                    M = [r[j] + u[j] for j in range(q)]
+                    num = math.prod(math.factorial(m_j) for m_j in M)
+                    den = math.factorial(r[0]) * math.factorial(v[0]) * math.factorial(u[q - 1]) * math.factorial(s[q - 1])
+                    for j in range(1, q - 1):
+                        den *= math.factorial(r[j]) * math.factorial(v[j])
+                    inner += Fraction(num, C2n * den)
+            w_exp = Fraction(math.factorial(n) * math.factorial(n + q - 1),
+                             math.factorial(n - l) * math.factorial(n + l + q - 1))
+            assert inner / norm2 == Fraction(dim2n, dimV) * w_exp
+    print("  Exact Q reshuffled eigenvalues lambda_l^(n,q) = (dim Sym^{2n}/dim Sym^n) w_l^(n,q) ((q,n)=(2,4),(3,3),(3,4),(4,3),(5,2)): ALL EXACT!")
+
+
 def main():
     cert_path = Path(__file__).resolve().parent / "sos_certificates.json"
     verify_exact_algebraic_theory()
     verify_sos_certificates(cert_path)
     verify_universal_K_theorem()
+    verify_general_q_oscillator_theory()
     print("\nALL EXACT ZERO-FLOAT PURE-STDLIB CHECKS PASSED 100%!")
 
 

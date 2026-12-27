@@ -8,8 +8,10 @@ import PIQEC.Lower.GeneralT.Degree7K3
 # Master Theorem Module: Unconditional General-`t` and General-`K` Lower Bounds for PI QEC Codes
 
 Exports completely verified, zero-`sorry`, zero-`native_decide`, standard-axiom-only Lean 4 theorems
-built directly on the exact definition `PIQEC.IsAdmissiblePICode` / `PIQEC.piCodeExists` and its
-general-dimension, general-distance generalization `PIQEC.Lower.GeneralT.piCodeKDExists`:
+for **qubit (`q = 2`)** permutation-invariant quantum codes, built directly on the exact definition
+`PIQEC.IsAdmissiblePICode` / `PIQEC.piCodeExists` and its general-logical-dimension, general-distance
+generalization `PIQEC.Lower.GeneralT.piCodeKDExists` (note: `K` is logical dimension for qubits
+`q = 2`, not local qudit dimension `q`):
 
 1. **Degree 1 (All `K ≥ 2, d ≥ 2`)**: `zhang_chen_general_K` — pure-algebraic reproof of
    `(K - 1) * d * (d + 1) < K * n` (and `2 * t^2 + 3 * t + 2 ≤ n` for `K = 2, d = 2t + 1`).
@@ -18,7 +20,8 @@ general-dimension, general-distance generalization `PIQEC.Lower.GeneralT.piCodeK
 3. **Degree 7 (`K = 2`, All `d ≥ 2` / All `t ≥ 1`)**:
    - `pi_code_lower_deg7_K2`: `11 * d * (d + 1) < 20 * n` (`0.55 d²`).
    - `pi_code_lower_general_t`: `∀ t n, 1 ≤ t → piCodeExists n t → 44 * t^2 + 66 * t + 22 < 20 * n`
-     (i.e. `n ≥ ⌊2.2 t² + 3.3 t + 1.1⌋ + 1`, capturing 99.76% of the 2-copy LP ceiling).
+     (i.e. `n ≥ ⌊2.2 t² + 3.3 t + 1.1⌋ + 1`, within 0.24% of the numerical continuum Laguerre–Gaussian
+     dual value `≈ 0.55133 d²` and the 2D hexagonal-packing reference `(√3 / π) d²`).
 4. **Degree 7 (`K = 3`, All `d ≥ 2`)**: `pi_code_lower_deg7_K3` — `100 * d * (d + 1) < 123 * n`
    (`0.81301 d²`, beating Zhang–Chen's `0.66667 d²` by `+22.0%`).
 5. **Degree 5 (`K = 4`, All `d ≥ 2`)**: `pi_code_lower_deg5_K4` — `20 * d * (d + 1) < 19 * n`

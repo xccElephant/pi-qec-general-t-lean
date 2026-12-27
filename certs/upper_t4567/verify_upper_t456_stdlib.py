@@ -534,6 +534,9 @@ def verify_certificate(cert_path: Path):
     return result
 
 
+EXPECTED_UPPER_PAIRS = [(61, 4), (91, 5), (127, 6), (169, 7)]
+
+
 def main():
     base = Path(__file__).resolve().parent
     args = sys.argv[1:]
@@ -548,15 +551,27 @@ def main():
             explicit_paths.append(Path(args[i]))
             i += 1
 
-    # Verify any explicit cert paths passed via CLI, else all standard certs in order of t
-    if explicit_paths:
+    # Verify any explicit cert paths passed via CLI (subset mode), else require the complete
+    # 4-certificate batch (n, t) in {(61, 4), (91, 5), (127, 6), (169, 7)}.
+    subset_mode = bool(explicit_paths)
+    if subset_mode:
         cert_paths = explicit_paths
+        for p in cert_paths:
+            if not p.is_file():
+                raise SystemExit(f"ERROR: Explicit certificate not found: {p}")
     else:
-        cert_paths = sorted(
-            base.glob("exact_rational_cert_n*_t*.json.gz"),
-            key=lambda p: int(p.name.split("_t")[1].split(".")[0]),
-        )
-    assert cert_paths, f"No certificates found in {base}"
+        expected_paths = [
+            base / f"exact_rational_cert_n{n}_t{t}.json.gz"
+            for (n, t) in EXPECTED_UPPER_PAIRS
+        ]
+        missing = [p.name for p in expected_paths if not p.is_file()]
+        if missing:
+            raise SystemExit(
+                f"ERROR: Default batch requires all {len(EXPECTED_UPPER_PAIRS)} certificates "
+                f"{EXPECTED_UPPER_PAIRS}; missing in {base}: {missing}. "
+                f"Pass explicit file paths to run in subset mode."
+            )
+        cert_paths = expected_paths
 
     # Verify zero third-party scientific packages are loaded in sys.modules!
     forbidden = {"numpy", "scipy", "mpmath", "sympy"}
@@ -576,13 +591,25 @@ def main():
 
     total_wall = round(time.perf_counter() - t0, 3)
     assert not forbidden.intersection(sys.modules.keys())
-    print(f"ALL {len(results)} CERTIFICATES PASSED 100% ZERO-FLOAT PURE-STDLIB VERIFICATION "
-          f"IN {total_wall:.3f}s!")
+    if not subset_mode:
+        verified_pairs = [(r["n"], r["t"]) for r in results]
+        assert verified_pairs == EXPECTED_UPPER_PAIRS, (
+            f"Verified (n, t) batch mismatch: got {verified_pairs}, expected {EXPECTED_UPPER_PAIRS}"
+        )
+        print(f"ALL {len(results)}/{len(EXPECTED_UPPER_PAIRS)} EXPECTED CERTIFICATES "
+              f"({EXPECTED_UPPER_PAIRS}) PASSED 100% ZERO-FLOAT PURE-STDLIB VERIFICATION "
+              f"IN {total_wall:.3f}s!")
+    else:
+        verified_pairs = [(r["n"], r["t"]) for r in results]
+        print(f"SUBSET MODE: {len(results)} EXPLICIT CERTIFICATE(S) ({verified_pairs}) PASSED "
+              f"100% ZERO-FLOAT PURE-STDLIB VERIFICATION IN {total_wall:.3f}s!")
 
     if out_path is not None:
         out_path.write_text(json.dumps({
             "python_version": sys.version.split()[0],
             "stdlib_only_verified": True,
+            "subset_mode": subset_mode,
+            "expected_full_batch": EXPECTED_UPPER_PAIRS,
             "total_wall_s": total_wall,
             "certificates": results,
         }, indent=2))
